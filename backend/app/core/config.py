@@ -13,7 +13,7 @@ class Settings(BaseSettings):
 
     gemini_api_key: str | None = None
     database_url: str = "sqlite:///../database/gloss.db"
-    cors_origins: str = "http://localhost:3000"
+    cors_origins: str = "http://localhost:3000,http://localhost:3001"
 
     model_config = SettingsConfigDict(
         env_file=PROJECT_DIRECTORY / ".env",
