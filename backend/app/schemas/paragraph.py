@@ -35,6 +35,16 @@ class WalkthroughSchema(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+class ParagraphSummaryResponse(BaseModel):
+    id: int
+    paragraph_number: int
+    chapter: str | None
+    page_number: int | None
+    difficulty: str | None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class ParagraphDetailResponse(BaseModel):
     paragraph: ParagraphResponse
     word_meanings: list[WordMeaningSchema]

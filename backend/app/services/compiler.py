@@ -186,25 +186,29 @@ def compile_book_background(book_id: int) -> None:
                 context_str += f"--- {label} (Page {cp.page_number}) ---\n{cp.text}\n\n"
 
             # Execute compilation passes
-            # Pass 1: Word Analysis
+            progress.current_pass = 1
+            session.commit()
             pass1_prompt = f"Analyze the CURRENT paragraph.\n\nUsing the neighboring paragraphs only for context, identify uncommon words that deserve explanation.\n\nFor each word provide:\n- dictionary meaning\n- contextual meaning in this paragraph\n- confidence score\n\nContext:\n{context_str}"
             word_analysis: WordMeaningsResponse = _call_gemini_with_retry(
                 client, pass1_prompt, WordMeaningsResponse
             )
-
-            # Pass 2: Background Knowledge
+ 
+            progress.current_pass = 2
+            session.commit()
             pass2_prompt = f"Identify only the concepts that are genuinely required to understand this paragraph.\n\nAssume the reader has general knowledge but no philosophy background.\n\nEach concept must contain:\nWhat it is.\nWhy it matters in this paragraph.\n\nKeep explanations concise.\n\nContext:\n{context_str}"
             bg_knowledge: BackgroundKnowledgeResponse = _call_gemini_with_retry(
                 client, pass2_prompt, BackgroundKnowledgeResponse
             )
-
-            # Pass 3: Walkthrough
+ 
+            progress.current_pass = 3
+            session.commit()
             pass3_prompt = f"Write a walkthrough explaining the author's reasoning.\n\nDo not redefine background concepts.\n\nDo not explain vocabulary.\n\nFocus on:\n- claim\n- reasoning\n- development\n- connection to nearby paragraphs\n\nEnd with exactly one sentence describing the Role in the Book.\n\nContext:\n{context_str}"
             walkthrough: WalkthroughResponse = _call_gemini_with_retry(
                 client, pass3_prompt, WalkthroughResponse
             )
-
-            # Pass 4: Difficulty Rating
+ 
+            progress.current_pass = 4
+            session.commit()
             pass4_prompt = f"Estimate the difficulty of this paragraph for the target reader.\n\nReturn only one of:\nEasy\nModerate\nHard\n\nContext:\n{context_str}"
             difficulty_rating: DifficultyResponse = _call_gemini_with_retry(
                 client, pass4_prompt, DifficultyResponse

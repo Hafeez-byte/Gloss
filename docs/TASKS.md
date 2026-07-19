@@ -40,10 +40,10 @@ Books appear in the library.
 
 # Milestone 3 — Paragraph Extraction
 
-- [ ] Extract text using PyMuPDF
-- [ ] Split into paragraphs
-- [ ] Number paragraphs
-- [ ] Store paragraphs
+- [x] Extract text using PyMuPDF
+- [x] Split into paragraphs
+- [x] Number paragraphs
+- [x] Store paragraphs
 
 Goal:
 
@@ -55,11 +55,11 @@ Books can be navigated paragraph-by-paragraph.
 
 Implement compiler passes.
 
-- [ ] Word Analysis
-- [ ] Background Knowledge
-- [ ] Walkthrough
-- [ ] Difficulty Rating
-- [ ] Confidence Score
+- [x] Word Analysis
+- [x] Background Knowledge
+- [x] Walkthrough
+- [x] Difficulty Rating
+- [x] Confidence Score
 
 Goal:
 
@@ -69,13 +69,13 @@ Compiled book stored in database.
 
 # Milestone 5 — Reader
 
-- [ ] Reader screen
-- [ ] Paragraph navigation
-- [ ] Highlight uncommon words
-- [ ] Hover tooltips
-- [ ] Background Knowledge
-- [ ] Walkthrough
-- [ ] Difficulty badge
+- [x] Reader screen
+- [x] Paragraph navigation
+- [x] Highlight uncommon words
+- [x] Hover tooltips
+- [x] Background Knowledge
+- [x] Walkthrough
+- [x] Difficulty badge
 
 Goal:
 

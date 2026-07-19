@@ -10,9 +10,10 @@ from app.models.paragraph import Paragraph
 from app.models.compilation_progress import CompilationProgress
 from app.schemas.book import BookResponse
 from app.schemas.compilation import CompilationStatusResponse
-from app.schemas.paragraph import ParagraphDetailResponse
+from app.schemas.paragraph import ParagraphDetailResponse, ParagraphSummaryResponse
 from app.services.book_import import import_pdf
 from app.services.compiler import compile_book_background
+from app.services.gemini import get_gemini_client
 
 
 router = APIRouter(tags=["books"])
@@ -57,6 +58,44 @@ def get_book(book_id: int, database_session: Session = Depends(get_db)) -> BookR
     return book_response(book)
 
 
+@router.get("/books/{book_id}/paragraphs", response_model=list[ParagraphSummaryResponse])
+def list_book_paragraphs(book_id: int, database_session: Session = Depends(get_db)) -> list[ParagraphSummaryResponse]:
+    book = database_session.get(Book, book_id)
+    if not book:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found.")
+
+    paragraphs = database_session.scalars(
+        select(Paragraph)
+        .filter_by(book_id=book_id)
+        .order_by(Paragraph.paragraph_number)
+    ).all()
+
+    return [ParagraphSummaryResponse.from_orm(paragraph) for paragraph in paragraphs]
+
+
+@router.get("/books/{book_id}/paragraphs/{paragraph_number}", response_model=ParagraphDetailResponse)
+def get_book_paragraph(
+    book_id: int,
+    paragraph_number: int,
+    database_session: Session = Depends(get_db),
+) -> ParagraphDetailResponse:
+    paragraph = database_session.scalars(
+        select(Paragraph)
+        .filter_by(book_id=book_id, paragraph_number=paragraph_number)
+    ).one_or_none()
+
+    if not paragraph:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Paragraph not found.")
+
+    return ParagraphDetailResponse(
+        paragraph=paragraph,
+        word_meanings=paragraph.word_meanings,
+        background_knowledge=paragraph.background_knowledge,
+        walkthrough=paragraph.walkthrough,
+        difficulty=paragraph.difficulty,
+    )
+
+
 @router.post("/compile/{book_id}", status_code=status.HTTP_202_ACCEPTED)
 async def compile_book(
     book_id: int,
@@ -66,15 +105,21 @@ async def compile_book(
     book = database_session.get(Book, book_id)
     if not book:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found.")
-    
+
     if book.status == "compiling":
         return {"status": "compiling", "message": "Book is already compiling."}
-        
-    # Mark status as compiling immediately
+
+    if book.status == "completed":
+        return {"status": "completed", "message": "Book is already compiled."}
+
+    try:
+        get_gemini_client()
+    except RuntimeError as error:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(error))
+
     book.status = "compiling"
     database_session.commit()
-    
-    # Enqueue background worker task
+
     background_tasks.add_task(compile_book_background, book_id)
     return {"status": "compiling", "message": "Compilation started in the background."}
 
@@ -91,6 +136,7 @@ def get_compilation_status(
     
     total_paragraphs = book.total_paragraphs or 0
     current_paragraph = progress.current_paragraph if progress else 0
+    current_pass = progress.current_pass if progress else None
     completed = progress.completed if progress else False
     failed = (book.status == "failed")
     
@@ -104,6 +150,7 @@ def get_compilation_status(
             
     return CompilationStatusResponse(
         book_id=book_id,
+        current_pass=current_pass,
         current_paragraph=current_paragraph,
         total_paragraphs=total_paragraphs,
         completed=completed,

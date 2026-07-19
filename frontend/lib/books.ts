@@ -23,6 +23,43 @@ export async function getBooks(): Promise<Book[]> {
   return response.json() as Promise<Book[]>;
 }
 
+export async function getBook(bookId: number): Promise<Book> {
+  const response = await fetch(`${apiBaseUrl}/books/${bookId}`);
+  if (!response.ok) {
+    throw new Error("Unable to load the book.");
+  }
+  return response.json() as Promise<Book>;
+}
+
+export type ParagraphSummary = {
+  id: number;
+  paragraph_number: number;
+  chapter: string | null;
+  page_number: number | null;
+  difficulty: string | null;
+};
+
+export async function getBookParagraphs(bookId: number): Promise<ParagraphSummary[]> {
+  const response = await fetch(`${apiBaseUrl}/books/${bookId}/paragraphs`);
+  if (!response.ok) {
+    throw new Error("Unable to load book paragraphs.");
+  }
+  return response.json() as Promise<ParagraphSummary[]>;
+}
+
+export async function getBookParagraphByNumber(
+  bookId: number,
+  paragraphNumber: number,
+): Promise<ParagraphDetail> {
+  const response = await fetch(
+    `${apiBaseUrl}/books/${bookId}/paragraphs/${paragraphNumber}`,
+  );
+  if (!response.ok) {
+    throw new Error("Unable to load paragraph details.");
+  }
+  return response.json() as Promise<ParagraphDetail>;
+}
+
 export async function uploadBook(file: File): Promise<Book> {
   const formData = new FormData();
   formData.append("file", file);
@@ -48,6 +85,7 @@ export function getCoverUrl(coverUrl: string | null): string | null {
 
 export type CompilationStatus = {
   book_id: number;
+  current_pass: number | null;
   current_paragraph: number | null;
   total_paragraphs: number | null;
   completed: boolean;

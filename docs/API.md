@@ -56,6 +56,22 @@ Compilation status.
 
 ---
 
+# GET /books/{book_id}/paragraphs
+
+Returns
+
+A list of paragraph summaries for the requested book.
+
+---
+
+# GET /books/{book_id}/paragraphs/{paragraph_number}
+
+Returns
+
+Paragraph details for the requested paragraph number, including annotations when available.
+
+---
+
 # GET /paragraph/{paragraph_id}
 
 Returns

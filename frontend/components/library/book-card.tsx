@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getCoverUrl, deleteBook, compileBook, getCompilationStatus, type Book } from "@/lib/books";
 
@@ -19,6 +20,7 @@ const statusLabels: Record<string, string> = {
 export function BookCard({ book, onDeleted, onStatusUpdated }: BookCardProps) {
   const [status, setStatus] = useState<string | null>(book.status);
   const [progressPercent, setProgressPercent] = useState<number>(0);
+  const [currentPass, setCurrentPass] = useState<number | null>(null);
   const [isActionLoading, setIsActionLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -36,7 +38,8 @@ export function BookCard({ book, onDeleted, onStatusUpdated }: BookCardProps) {
       try {
         const progress = await getCompilationStatus(book.id);
         setProgressPercent(progress.percentage);
-        
+        setCurrentPass(progress.current_pass);
+          
         if (progress.completed) {
           setStatus("completed");
           onStatusUpdated(book.id, "completed");
@@ -121,6 +124,11 @@ export function BookCard({ book, onDeleted, onStatusUpdated }: BookCardProps) {
               <span className="text-xs text-stone-500 mt-1 block">
                 {progressPercent}% compiled
               </span>
+              {currentPass ? (
+                <span className="text-xs text-stone-500 block">
+                  Pass {currentPass} of 4
+                </span>
+              ) : null}
             </div>
           )}
           
@@ -133,12 +141,12 @@ export function BookCard({ book, onDeleted, onStatusUpdated }: BookCardProps) {
 
         <div className="mt-4 flex flex-wrap gap-3">
           {status === "completed" ? (
-            <button
-              type="button"
+            <Link
+              href={`/book/${book.id}`}
               className="rounded-sm bg-[#183b63] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#102d4d]"
             >
               Open Book
-            </button>
+            </Link>
           ) : (
             <button
               type="button"

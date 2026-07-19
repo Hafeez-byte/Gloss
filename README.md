@@ -54,13 +54,27 @@ Open `http://localhost:3000`.
 - Library UI with book cards
 - Book management (delete, view status)
 
-**Milestone 3** 🔄 In Progress - Paragraph Extraction
+**Milestone 3** ✅ Complete - Paragraph Extraction
 - Extract text from PDFs using PyMuPDF
 - Split into paragraphs
 - Store in database
 - Create navigation endpoints
 
-**Milestone 4+** ⏳ Future - Compiler, Reader, Chat
+**Milestone 4** ✅ Complete - Book Compiler
 - Compiler passes (word analysis, background knowledge, walkthrough, difficulty)
-- Reader UI with paragraph display
-- Reading Companion chat interface
+- Compilation progress tracking
+- Resumable compilation
+
+**Milestone 5** ✅ Complete - Reader
+- Reader screen with paragraph navigation
+- Highlighted word meanings
+- Background knowledge section
+- Walkthrough section
+- Difficulty badge
+
+**Milestone 6** ⏳ Future - Reading Companion
+- Chat input
+- Prompt builder
+- Gemini integration
+- Markdown rendering
+- Error handling
