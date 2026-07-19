@@ -40,4 +40,4 @@ Open `http://localhost:3000`.
 
 ## Milestone status
 
-Milestone 1 provides the runnable project foundation only. PDF import, compilation, the reader, and chat are intentionally deferred to their respective milestones.
+Milestone 2 adds local PDF import. The backend validates and stores PDFs in `database/books/pdfs/`, records document metadata and page count in SQLite, and saves an embedded first-page cover when one is available. Compilation, paragraph extraction, reader controls, and chat remain intentionally deferred to later milestones.
