@@ -21,6 +21,8 @@ from pydantic import BaseModel, Field
 logger = logging.getLogger("gloss.compiler")
 logger.setLevel(logging.INFO)
 
+DEFAULT_GEMINI_MODEL = "gemini-flash-lite-latest"
+
 # ==========================================
 # 1. Pydantic Response Schemas for Gemini API
 # ==========================================
@@ -68,9 +70,9 @@ def _call_gemini_with_retry(client, prompt: str, schema, max_retries: int = 3):
     backoff = 2
     for attempt in range(max_retries):
         try:
-            # We use gemini-2.5-flash as default
+            # Use the configured default Gemini model for text generation
             response = client.models.generate_content(
-                model="gemini-2.5-flash",
+                model=DEFAULT_GEMINI_MODEL,
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",
@@ -128,10 +130,11 @@ def compile_book_background(book_id: int) -> None:
         db_paragraphs = session.query(Paragraph).filter_by(book_id=book.id).order_by(Paragraph.paragraph_number).all()
         if not db_paragraphs:
             logger.info(f"Extracting paragraphs for book {book.title} (ID {book.id})...")
+            if not book.file_path or not Path(book.file_path).exists():
+                raise FileNotFoundError(f"Book PDF file is missing at '{book.file_path}'.")
             extracted = extract_paragraphs(Path(book.file_path))
             if not extracted:
                 raise ValueError("No paragraphs could be extracted from this PDF.")
-
             db_paragraphs = []
             for idx, p in enumerate(extracted):
                 db_p = Paragraph(
