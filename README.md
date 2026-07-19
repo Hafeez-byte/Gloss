@@ -40,4 +40,27 @@ Open `http://localhost:3000`.
 
 ## Milestone status
 
-Milestone 2 adds local PDF import. The backend validates and stores PDFs in `database/books/pdfs/`, records document metadata and page count in SQLite, and saves an embedded first-page cover when one is available. Compilation, paragraph extraction, reader controls, and chat remain intentionally deferred to later milestones.
+**Milestone 1** ✅ Complete - Project foundation
+- Next.js + TypeScript frontend
+- FastAPI + SQLAlchemy backend
+- SQLite database with proper schema
+- Tailwind CSS styling configured
+
+**Milestone 2** ✅ Complete - PDF Import
+- PDF upload with validation
+- Metadata extraction (title, author, page count)
+- Cover image extraction from first page
+- Book storage in database
+- Library UI with book cards
+- Book management (delete, view status)
+
+**Milestone 3** 🔄 In Progress - Paragraph Extraction
+- Extract text from PDFs using PyMuPDF
+- Split into paragraphs
+- Store in database
+- Create navigation endpoints
+
+**Milestone 4+** ⏳ Future - Compiler, Reader, Chat
+- Compiler passes (word analysis, background knowledge, walkthrough, difficulty)
+- Reader UI with paragraph display
+- Reading Companion chat interface
