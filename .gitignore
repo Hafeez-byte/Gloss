@@ -1,0 +1,29 @@
+# Environment
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/*.tsbuildinfo
+
+# Python
+backend/.venv/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/.pytest_cache/
+backend/*.sqlite3
+backend/*.db
+
+# Local application data
+database/*.sqlite3
+database/*.db
+database/books/
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.vscode/
